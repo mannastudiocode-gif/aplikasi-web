@@ -40,3 +40,7 @@ Jalankan `git pull` di folder skill. `pengaturan.md` milik Anda tidak ikut berub
 
 - Pemeriksaan di browser memerlukan ekstensi Claude in Chrome atau Playwright.
 - Agen peninjau menambah pemakaian kuota. Bisa dimatikan di `pengaturan.md`.
+
+## Lisensi
+
+[MIT](LICENSE). Bebas dipakai, diubah, dan dibagikan selama pemberitahuan hak ciptanya disertakan.
