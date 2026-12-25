@@ -47,6 +47,13 @@ Setiap animasi harus menjawab satu pertanyaan pengguna: apa yang baru muncul, ap
 
 Garis dan tombol harus kembali normal pada `pageshow` (tombol Kembali peramban), dan garis tidak muncul untuk unduhan, tab baru, atau tautan `#`.
 
+## Halaman kerja
+
+- Halaman yang dibiarkan terbuka (daftar tugas, loket, layar pantau) memperbarui isinya sendiri. Jangan mengganti isi saat tombol sedang dikirim, dan pertahankan fokus keyboard. Bila sambungan putus atau sesi habis, katakan itu dengan jelas.
+- Tindakan yang mudah salah tekan, seperti "Selesai", bisa dibatalkan, dan data yang sudah selesai tetap bisa ditemukan.
+- Angka yang sama dihitung dengan cara yang sama di semua halaman.
+- Pesan salah tampil di dekat isiannya, dan isian yang sudah diketik tidak hilang.
+
 ## Halaman yang selalu ada
 
 - **Masuk:** nama aplikasi, logo instansi, tombol lihat sandi, pesan salah yang jelas, dan latar biru yang menarik. Tidak ada untuk warga di aplikasi laporan.

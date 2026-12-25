@@ -7,6 +7,7 @@ Salin berkas ini menjadi `pengaturan.md`, lalu isi. Berkas `pengaturan.md` tidak
 - Zona waktu: Asia/Jakarta
 - Bahasa balasan: Indonesia
 - Port yang sudah terpakai di laptop:
+- Jalur PHP untuk aplikasi baru (contoh: C:\php85\php.exe):
 
 ## Tampilan
 - Warna utama: bawaan (biru samudra)

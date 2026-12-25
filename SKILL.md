@@ -32,7 +32,7 @@ Permintaan pengguna di percakapan mengalahkan skill ini.
 - Perintah `php` di server bisa berbeda versi dari situsnya. Cek dulu dan pakai jalur lengkapnya.
 - **PHP aplikasi yang sudah ada tidak diubah** kecuali diminta.
 - Setiap perubahan struktur tabel lewat migrasi yang punya `safeDown()`. Bila `safeDown()` akan membuang tabel yang sudah berisi data asli, tolak dengan `return false`.
-- Kolom status atau jenis diberi CHECK di basis data dengan nilai yang sama persis dengan konstanta di model: `->check("BINARY [[status]] IN ('baru','diproses')")`. Validasi juga di model, supaya nilai salah tidak menjadi galat 500. CHECK baru ditegakkan sejak MySQL 8.0.16 atau MariaDB 10.2.1.
+- Kolom status atau jenis diberi CHECK di basis data dengan nilai yang sama persis dengan konstanta di model: `->check("BINARY [[status]] IN ('baru','diproses')")`. Validasi juga di model, supaya nilai salah tidak menjadi galat 500. CHECK baru ditegakkan sejak MySQL 8.0.16 atau MariaDB 10.2.1. Di MariaDB, tulis syarat gabungan dengan `AND`/`OR`; bentuk `(a IS NULL) <> (b IS NULL)` ditolak.
 - Sandi dan kunci hanya di `config/*-local.php`, di luar git, dan tidak ikut diunggah.
 - `language` `id-ID`, `timeZone` menurut `pengaturan.md`, pemisah ribuan titik, desimal koma.
 - CSS, huruf, ikon, dan pustaka JS disimpan lokal, bukan dari CDN. JS ditulis di berkas, bukan di dalam halaman, supaya CSP `script-src 'self'` bisa dipakai.
@@ -57,17 +57,18 @@ Bila aplikasi menggantikan aplikasi lama: menu tidak ditambah dan tidak dihilang
 ## Keamanan
 
 - Periksa **peran**, bukan hanya status login, di setiap aksi, terutama kelola akun, sandi, dan hapus.
+- Akun contoh mendapat sandi acak yang berbeda-beda; sandi yang sama membuat petugas bisa masuk sebagai admin.
 - Periksa kepemilikan data saat aksi menerima `id`.
 - Aksi yang mengubah data hanya menerima POST dengan CSRF aktif.
 - Purwarupa tanpa login: tutup halaman petugas dengan penjaga sementara yang bawaannya tertutup, dan sebutkan batasnya di laporan. Sebelum dipakai dengan data asli, buat login dan peran dulu.
 - Catat siapa yang mengubah status atau menghapus, dan kapan, di tabel riwayat dalam transaksi yang sama.
 - Laporan yang palsu atau ganda diberi status `ditolak` beserta alasannya, bukan dihapus.
 - Unggahan: simpan di `@app/unggahan/<modul>` (di luar `web/`, masuk `.gitignore`) dan kirim lewat controller yang memeriksa hak akses. Bawaannya JPG, PNG, WebP, PDF, maksimal 10 MB. Periksa isi berkas, buat nama acak, dan tolak yang memuat `<?php`. Folder unggahan di dalam `web/` hanya untuk gambar yang memang publik, dengan PHP dimatikan di sana.
-- Pembatas percobaan (sandi, kode lacak, kiriman): cek dan tambah hitungan dalam satu langkah terkunci, sebelum permintaan diproses. Mengecek dulu lalu mencatat belakangan bisa dilewati dengan kiriman serentak. Pegang kunci (`flock` atau mutex) hanya selama membaca dan menambah hitungan, lalu kembalikan jatahnya bila percobaan ternyata benar. Hitung per IP (IPv6 per /64) dan per nama akun; rapikan nama dengan `trim` dan `strtolower` serta tolak karakter di luar ASCII biasa, karena MySQL umumnya menganggap "admin" dan "Admin" sama. Cache tidak boleh DummyCache, dan gagal menulis hitungan harus menjadi galat, bukan diloloskan. Uji dengan puluhan permintaan serentak.
+- Pembatas percobaan (sandi, kode lacak, kiriman): cek dan tambah hitungan dalam satu langkah terkunci, sebelum permintaan diproses. Mengecek dulu lalu mencatat belakangan bisa dilewati dengan kiriman serentak. Pegang kunci (`flock` atau mutex) hanya selama membaca dan menambah hitungan, lalu kembalikan jatahnya bila percobaan ternyata benar. Hitung ketat per IP (IPv6 per /64) dan jauh lebih longgar per nama akun, supaya orang lain tidak mudah mengunci akun petugas; rapikan nama dengan `trim` dan `strtolower` serta tolak karakter di luar ASCII biasa, karena MySQL umumnya menganggap "admin" dan "Admin" sama. Cache tidak boleh DummyCache, dan gagal menulis hitungan harus menjadi galat, bukan diloloskan. Uji dengan puluhan permintaan serentak.
 - Header `X-Frame-Options: SAMEORIGIN`, `nosniff`, dan `Referrer-Policy` dipasang untuk semua halaman.
 - Query memakai parameter; keluaran memakai `Html::encode`; ekspor Excel/CSV menetralkan sel berawalan `=`, `+`, `-`, `@`.
 - Di server: `YII_DEBUG` false, `YII_ENV` prod, gii dan debug mati.
-- Laporan warga tanpa akun: beri nomor laporan, kode lacak, dan halaman status. Batas bawaan: 5 kiriman per jam per perangkat, 30 per jam per IP, ditambah batas total harian dan total ukuran unggahan. Petugas tetap wajib login.
+- Laporan warga tanpa akun: beri nomor laporan, kode lacak, dan halaman status. Batas bawaan: 5 kiriman per jam per perangkat, 30 per jam per IP, batas harian per IP, ditambah batas total harian dan total ukuran unggahan. Petugas tetap wajib login.
 
 ## Pemeriksaan
 
@@ -79,7 +80,7 @@ Sebelum menyatakan selesai:
 4. Buka halaman yang berubah, lihat tangkapan layarnya di ukuran laptop dan HP, dan baca log galat. Bila yang berubah adalah formulir, modal, unggahan, menu, peta, atau animasi, pakai browser langsung: isi, klik, dan baca konsolnya seperti pengguna.
    - Buat tab sendiri; jangan memakai tab yang sedang dipakai pengguna.
    - Di situs yang sudah tayang, cukup melihat. Jangan mengirim, mengubah, atau menghapus data asli tanpa izin.
-   - Bila browser tidak tersambung, pakai Playwright atau Edge/Chrome headless dan sebutkan itu di laporan.
+   - Bila browser tidak tersambung, pakai Playwright dengan Chrome atau Edge yang terpasang (`channel="chrome"`; Chromium lama bawaannya bisa macet pada View Transitions) dan sebutkan itu di laporan.
 5. Coba juga jalur salah: isian kosong, peran yang tidak berhak, data tidak ada.
 6. Untuk tampilan, jalankan daftar periksa di akhir [tampilan.md](tampilan.md).
 
